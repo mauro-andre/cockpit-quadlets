@@ -10,9 +10,13 @@ import {
     SplitItem,
     Content,
     Label,
+    Tabs,
+    Tab,
+    TabTitleText,
 } from "@patternfly/react-core";
 import type { PageState } from "../app";
 import { QuadletEditor } from "../components/QuadletEditor";
+import { JournalViewer } from "../components/JournalViewer";
 import * as api from "../lib/api";
 
 interface Props {
@@ -27,6 +31,7 @@ export function QuadletEditPage({ name, navigate }: Props) {
     const [error, setError] = useState<string | null>(null);
     const [status, setStatus] = useState<string>("unknown");
     const [actionLoading, setActionLoading] = useState(false);
+    const [activeTab, setActiveTab] = useState<string | number>("editor");
 
     const loadFile = useCallback(async () => {
         try {
@@ -104,40 +109,52 @@ export function QuadletEditPage({ name, navigate }: Props) {
             )}
 
             <StackItem>
-                <QuadletEditor content={content} onChange={setContent} />
-            </StackItem>
-
-            <StackItem>
-                <ActionGroup>
-                    <Button variant="primary" onClick={handleSave} isLoading={saving}>
-                        Save
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        onClick={() => handleServiceAction("start")}
-                        isDisabled={status === "active" || actionLoading}
-                        isLoading={actionLoading}
-                    >
-                        Start
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        onClick={() => handleServiceAction("stop")}
-                        isDisabled={status === "inactive" || actionLoading}
-                    >
-                        Stop
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        onClick={() => handleServiceAction("restart")}
-                        isDisabled={actionLoading}
-                    >
-                        Restart
-                    </Button>
-                    <Button variant="link" onClick={() => navigate({ view: "list" })}>
-                        Cancel
-                    </Button>
-                </ActionGroup>
+                <Tabs activeKey={activeTab} onSelect={(_e, key) => setActiveTab(key)} isFilled>
+                    <Tab eventKey="editor" title={<TabTitleText>Editor</TabTitleText>}>
+                        <Stack hasGutter style={{ paddingTop: "16px" }}>
+                            <StackItem>
+                                <QuadletEditor content={content} onChange={setContent} />
+                            </StackItem>
+                            <StackItem>
+                                <ActionGroup>
+                                    <Button variant="primary" onClick={handleSave} isLoading={saving}>
+                                        Save
+                                    </Button>
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => handleServiceAction("start")}
+                                        isDisabled={status === "active" || actionLoading}
+                                        isLoading={actionLoading}
+                                    >
+                                        Start
+                                    </Button>
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => handleServiceAction("stop")}
+                                        isDisabled={status === "inactive" || actionLoading}
+                                    >
+                                        Stop
+                                    </Button>
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => handleServiceAction("restart")}
+                                        isDisabled={actionLoading}
+                                    >
+                                        Restart
+                                    </Button>
+                                    <Button variant="link" onClick={() => navigate({ view: "list" })}>
+                                        Cancel
+                                    </Button>
+                                </ActionGroup>
+                            </StackItem>
+                        </Stack>
+                    </Tab>
+                    <Tab eventKey="logs" title={<TabTitleText>Logs</TabTitleText>}>
+                        <div style={{ paddingTop: "16px" }}>
+                            {activeTab === "logs" && <JournalViewer serviceName={name} />}
+                        </div>
+                    </Tab>
+                </Tabs>
             </StackItem>
         </Stack>
     );

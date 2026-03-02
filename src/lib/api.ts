@@ -107,6 +107,20 @@ export async function restartService(name: string): Promise<void> {
     await cockpit.spawn(systemctlArgs(["restart", service]));
 }
 
+export function streamServiceLogs(
+    name: string,
+    lines: number,
+    onData: (data: string) => void,
+): CockpitProcess {
+    const service = getServiceName(name);
+    const proc = cockpit.spawn([
+        "journalctl", "--user", "-u", service,
+        "-f", "--no-pager", "-n", String(lines), "-o", "short-iso",
+    ]);
+    proc.stream(onData);
+    return proc;
+}
+
 export async function getServiceStatus(name: string): Promise<"active" | "inactive" | "failed" | "unknown"> {
     const service = getServiceName(name);
     try {
