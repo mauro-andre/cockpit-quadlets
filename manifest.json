@@ -1,0 +1,9 @@
+{
+  "version": 0,
+  "tools": {
+    "quadlets": {
+      "label": "Quadlets",
+      "path": "index.html"
+    }
+  }
+}
